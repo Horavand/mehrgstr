@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>پنل مدیریت هوراوند مهرگستر</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07090c;
+      --card: #10161d;
+      --card-hover: #151d26;
+      --border: #ffffff12;
+      --accent: #7dd3e0;
+      --accent-soft: #7dd3e022;
+      --text: #f0f4f6;
+      --muted: #8b9aa3;
+      --danger: #ff6b6b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Vazirmatn", sans-serif;
+      min-height: 100vh;
+      background-image: radial-gradient(ellipse at 20% 0%, #1a3a4a22 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 100%, #1a2a3a22 0%, transparent 50%);
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 32px 20px; }
+
+    /* Login */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-box {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 48px 36px;
+      text-align: center;
+      box-shadow: 0 20px 60px #0008;
+    }
+    .login-box .logo {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+    .login-box h2 { font-weight: 500; font-size: 22px; margin-bottom: 6px; }
+    .login-box .sub { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+    .login-box input {
+      width: 100%;
+      background: #0c1218;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      margin-bottom: 14px;
+      text-align: center;
+      transition: border 0.2s;
+    }
+    .login-box input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .btn {
+      background: var(--text);
+      color: #0a0c0e;
+      border: 0;
+      border-radius: 100px;
+      padding: 12px 28px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .btn:hover { transform: translateY(-1px); background: #fff; }
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+    .btn-danger {
+      background: #3a1f1f;
+      color: #ffb4b4;
+    }
+    .error { color: var(--danger); font-size: 12px; margin-top: 12px; min-height: 18px; }
+    .hint { margin-top: 22px; font-size: 11px; color: #556068; }
+
+    /* Panel */
+    .panel { display: none; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .header h1 { font-weight: 500; font-size: 28px; }
+    .header .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .stat b {
+      display: block;
+      font-size: 32px;
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .stat span { font-size: 12px; color: var(--muted); }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .search {
+      margin-right: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 10px 16px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      min-width: 220px;
+    }
+    .search:focus { outline: none; border-color: var(--accent); }
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      background: #0c1218;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      padding: 14px 16px;
+      text-align: right;
+    }
+    td {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+    }
+    tr:hover td { background: var(--card-hover); }
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 11px;
+    }
+    .empty {
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--muted);
+    }
+    .empty div { font-size: 40px; margin-bottom: 12px; }
+    @media (max-width: 700px) {
+      .header { flex-direction: column; align-items: flex-start; }
+      .search { margin-right: 0; width: 100%; }
+      table, thead, tbody, th, td, tr { display: block; }
+      th { display: none; }
+      tr { margin-bottom: 12px; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+      td { border: 0; padding: 10px 14px; position: relative; padding-right: 38%; }
+      td:before {
+        content: attr(data-label);
+        position: absolute;
+        right: 14px;
+        font-weight: 600;
+        color: var(--muted);
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-wrapper" id="loginWrapper">
+    <div class="login-box">
+      <div class="logo">✳</div>
+      <h2>ورود به پنل</h2>
+      <p class="sub">هوراوند مهرگستر انرژی</p>
+      <input type="password" id="passInput" placeholder="رمز عبور" autocomplete="current-password">
+      <button class="btn" onclick="tryLogin()">ورود</button>
+      <div class="error" id="loginError"></div>
+      <p class="hint">رمز پیش‌فرض: mehrgostar2026</p>
+    </div>
+  </div>
+
+  <div class="panel" id="panel">
+    <div class="container">
+      <div class="header">
+        <div>
+          <h1>درخواست‌های همکاری</h1>
+          <p class="sub">پنل مدیریت هوراوند مهرگستر</p>
+        </div>
+        <a href="/" class="btn btn-outline" style="text-decoration:none;padding:10px 20px;">بازگشت به سایت</a>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b id="total">۰</b><span>کل درخواست‌ها</span></div>
+        <div class="stat"><b id="today">۰</b><span>امروز</span></div>
+        <div class="stat"><b id="filtered">۰</b><span>نمایش داده شده</span></div>
+      </div>
+
+      <div class="toolbar">
+        <input class="search" id="searchInput" placeholder="جستجو در نام، شماره یا نوع..." oninput="filterTable()">
+        <button class="btn" onclick="loadData()">بروزرسانی</button>
+        <button class="btn" onclick="exportCSV()">خروجی CSV</button>
+        <button class="btn btn-danger" onclick="clearAll()">پاک کردن همه</button>
+        <button class="btn btn-outline" onclick="logout()">خروج</button>
+      </div>
+
+      <div class="table-wrap">
+        <div id="tableWrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let authToken = null;
+    let allData = [];
+
+    async function tryLogin() {
+      const val = document.getElementById("passInput").value;
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({password: val})
+      });
+      if (res.ok) {
+        const data = await res.json();
+        authToken = data.token;
+        sessionStorage.setItem("admin_token", authToken);
+        showPanel();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        document.getElementById("loginError").textContent = err.error || "رمز اشتباه است";
+      }
+    }
+
+    async function logout() {
+      if (authToken) {
+        try {
+          await fetch("/api/logout", {
+            method: "POST",
+            headers: {"Authorization": "Bearer " + authToken}
+          });
+        } catch(e) {}
+      }
+      authToken = null;
+      sessionStorage.removeItem("admin_token");
+      location.reload();
+    }
+
+    function showPanel() {
+      document.getElementById("loginWrapper").style.display = "none";
+      document.getElementById("panel").style.display = "block";
+      loadData();
+    }
+
+    async function loadData() {
+      if (!authToken) return;
+      const res = await fetch("/api/cooperations", {
+        headers: {"Authorization": "Bearer " + authToken}
+      });
+      if (!res.ok) { alert("خطا در دریافت داده"); return; }
+      allData = await res.json();
+      document.getElementById("total").textContent = allData.length.toLocaleString("fa-IR");
+      const today = new Date().toLocaleDateString("fa-IR");
+      const todayCount = allData.filter(i => i.date && i.date.startsWith(today)).length;
+      document.getElementById("today").textContent = todayCount.toLocaleString("fa-IR");
+      renderTable(allData);
+    }
+
+    function renderTable(list) {
+      document.getElementById("filtered").textContent = list.length.toLocaleString("fa-IR");
+      if (list.length === 0) {
+        document.getElementById("tableWrap").innerHTML = '<div class="empty"><div>📭</div>درخواستی یافت نشد</div>';
+        return;
+      }
+      let html = '<table><thead><tr><th>تاریخ</th><th>نام</th><th>تماس</th><th>ایمیل</th><th>نوع همکاری</th><th>توضیحات</th></tr></thead><tbody>';
+      list.forEach(item => {
+        html += `<tr>
+          <td data-label="تاریخ">${item.date || ""}</td>
+          <td data-label="نام">${item.firstName || ""} ${item.lastName || ""}</td>
+          <td data-label="تماس">${item.phone || ""}</td>
+          <td data-label="ایمیل">${item.email || "—"}</td>
+          <td data-label="نوع"><span class="badge">${item.type || "—"}</span></td>
+          <td data-label="توضیحات">${item.message || "—"}</td>
+        </tr>`;
+      });
+      html += "</tbody></table>";
+      document.getElementById("tableWrap").innerHTML = html;
+    }
+
+    function filterTable() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      if (!q) return renderTable(allData);
+      const filtered = allData.filter(i =>
+        (i.firstName + " " + i.lastName).toLowerCase().includes(q) ||
+        (i.phone || "").includes(q) ||
+        (i.type || "").toLowerCase().includes(q) ||
+        (i.message || "").toLowerCase().includes(q)
+      );
+      renderTable(filtered);
+    }
+
+    async function exportCSV() {
+      if (!allData.length) return alert("داده‌ای برای خروجی وجود ندارد");
+      let csv = "\\uFEFFتاریخ,نام,نام خانوادگی,شماره تماس,ایمیل,نوع همکاری,توضیحات\\n";
+      allData.forEach(i => {
+        const msg = (i.message || "").replace(/"/g, '""');
+        csv += `"${i.date}","${i.firstName}","${i.lastName}","${i.phone}","${i.email}","${i.type}","${msg}"\\n`;
+      });
+      const blob = new Blob([csv], {type: "text/csv;charset=utf-8;"});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "horavand-cooperations.csv";
+      a.click();
+    }
+
+    async function clearAll() {
+      if (!confirm("آیا مطمئن هستید که همه درخواست‌ها پاک شوند؟")) return;
+      const res = await fetch("/api/cooperations", {
+        method: "DELETE",
+        headers: {"Authorization": "Bearer " + authToken}
+      });
+      if (res.ok) loadData();
+    }
+
+    document.getElementById("passInput").addEventListener("keypress", e => {
+      if (e.key === "Enter") tryLogin();
+    });
+
+    const saved = sessionStorage.getItem("admin_token");
+    if (saved) {
+      authToken = saved;
+      showPanel();
+    }
+  </script>
+</body>
+</html>
